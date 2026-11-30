@@ -32,15 +32,22 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/ametis.js                     Ametis open data client (GTFS download + cache, GTFS-RT, snapshot)
+src/gtfsStatic.js, src/zip.js     GTFS archive reader (ZIP, CSV, service days, time zone)
+src/gtfsRealtime.js               minimal GTFS-Realtime protobuf decoder
+src/departures.js                 timetable + real-time merge: next departures of a stop
+src/monitor.js                    refresh loop: devices, states, scene triggers, widget nudge
+src/devices/index.js              registry: network device + one device per followed stop
+src/devices/<type>.js             one device type per file (stop.js, network.js)
+src/actions.js                    manifest action handlers (`actions`)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/i18n.js                       texts shown by the code, in en/fr/de/es
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
 docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing);
+                                  test/helpers/fixtures.js builds GTFS/GTFS-RT fixtures in memory
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 

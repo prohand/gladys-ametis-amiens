@@ -3,177 +3,1760 @@
   "type": "device",
   "name": "Ametis Amiens",
   "description": {
-    "en": "Réseau d'Amiens",
-    "fr": "Intégration Ametis Amiens pour Gladys Assistant.",
-    "de": "Ametis Amiens-Integration für Gladys Assistant.",
-    "es": "Integración de Ametis Amiens para Gladys Assistant."
+    "en": "Real-time bus departures and traffic alerts of the Ametis network in Amiens.",
+    "fr": "Prochains bus en temps réel et alertes trafic du réseau Ametis à Amiens.",
+    "de": "Echtzeit-Busabfahrten und Verkehrsmeldungen des Ametis-Netzes in Amiens.",
+    "es": "Salidas de autobús en tiempo real y alertas de tráfico de la red Ametis en Amiens."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-ametis-amiens:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-ametis-amiens/main/cover.png",
   "categories": ["transport"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["FR"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The integration reads the open data of the Ametis network (timetable and real time, transport.data.gouv.fr): no account, no API key. Find the codes of your stops with the \"Find a stop\" action below, then enter them here. A stop is one platform, so one direction.",
+        "fr": "L'intégration lit les données ouvertes du réseau Ametis (horaires et temps réel, transport.data.gouv.fr) : pas de compte, pas de clé d'API. Trouvez les codes de vos arrêts avec l'action « Trouver un arrêt » ci-dessous, puis saisissez-les ici. Un arrêt est un quai, donc un sens de circulation.",
+        "de": "Die Integration liest die offenen Daten des Ametis-Netzes (Fahrplan und Echtzeit, transport.data.gouv.fr): kein Konto, kein API-Schlüssel. Suchen Sie die Codes Ihrer Haltestellen mit der Aktion „Haltestelle suchen“ unten und tragen Sie sie hier ein. Eine Haltestelle ist ein Bahnsteig, also eine Fahrtrichtung.",
+        "es": "La integración lee los datos abiertos de la red Ametis (horarios y tiempo real, transport.data.gouv.fr): sin cuenta ni clave de API. Busque los códigos de sus paradas con la acción «Buscar una parada» más abajo y escríbalos aquí. Una parada es un andén, es decir, un sentido de circulación."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://transport.data.gouv.fr/datasets/ametis",
+          "label": {
+            "en": "Ametis open data",
+            "fr": "Données ouvertes Ametis",
+            "de": "Ametis Open Data",
+            "es": "Datos abiertos de Ametis"
+          }
+        },
+        {
+          "url": "https://www.ametis.fr",
+          "label": {
+            "en": "Ametis website",
+            "fr": "Site Ametis",
+            "de": "Ametis-Website",
+            "es": "Sitio web de Ametis"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "stops",
+      "type": "string",
+      "label": {
+        "en": "Stops",
+        "fr": "Arrêts",
+        "de": "Haltestellen",
+        "es": "Paradas"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Codes of the stops to follow, separated by commas. Each stop becomes a device.",
+        "fr": "Codes des arrêts à suivre, séparés par des virgules. Chaque arrêt devient un appareil.",
+        "de": "Codes der zu verfolgenden Haltestellen, durch Kommas getrennt. Jede Haltestelle wird ein Gerät.",
+        "es": "Códigos de las paradas a seguir, separados por comas. Cada parada se convierte en un dispositivo."
+      },
+      "placeholder": {
+        "en": "e.g. 1045, 128",
+        "fr": "ex. 1045, 128",
+        "de": "z. B. 1045, 128",
+        "es": "p. ej. 1045, 128"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "lines",
+      "type": "string",
+      "label": {
+        "en": "Lines",
+        "fr": "Lignes",
+        "de": "Linien",
+        "es": "Líneas"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Only show these lines (short names, separated by commas). Leave empty for every line.",
+        "fr": "Ne montrer que ces lignes (noms courts, séparés par des virgules). Vide pour toutes les lignes.",
+        "de": "Nur diese Linien anzeigen (Kurznamen, durch Kommas getrennt). Leer lassen für alle Linien.",
+        "es": "Mostrar solo estas líneas (nombres cortos, separados por comas). Vacío para todas las líneas."
+      },
+      "placeholder": {
+        "en": "e.g. N1, N2",
+        "fr": "ex. N1, N2",
+        "de": "z. B. N1, N2",
+        "es": "p. ej. N1, N2"
+      },
+      "required": false
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "alert_minutes",
+      "type": "number",
+      "label": {
+        "en": "\"Bus approaching\" notice (min)",
+        "fr": "Annonce « bus imminent » (min)",
+        "de": "Hinweis „Bus kommt“ (Min.)",
+        "es": "Aviso «bus inminente» (min)"
+      },
+      "description": {
+        "en": "The \"Bus approaching\" scene trigger fires when a bus is this many minutes away.",
+        "fr": "Le déclencheur de scène « Bus imminent » se déclenche quand un bus est à ce nombre de minutes.",
+        "de": "Der Szenen-Auslöser „Bus kommt“ wird ausgelöst, wenn ein Bus so viele Minuten entfernt ist.",
+        "es": "El disparador de escena «Bus inminente» se activa cuando un bus está a estos minutos."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 5,
+      "min": 1,
+      "max": 60
     },
     {
-      "key": "poll_frequency",
+      "key": "delay_threshold",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Delay threshold (min)",
+        "fr": "Seuil de retard (min)",
+        "de": "Verspätungsschwelle (Min.)",
+        "es": "Umbral de retraso (min)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "The \"Bus delayed\" scene trigger fires from this delay on.",
+        "fr": "Le déclencheur de scène « Bus en retard » se déclenche à partir de ce retard.",
+        "de": "Der Szenen-Auslöser „Bus verspätet“ wird ab dieser Verspätung ausgelöst.",
+        "es": "El disparador de escena «Bus con retraso» se activa a partir de este retraso."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 5,
+      "min": 1,
+      "max": 60
+    },
+    {
+      "key": "refresh_interval",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
+      "description": {
+        "en": "How often the real-time data is read, in seconds (30 to 600).",
+        "fr": "Fréquence de lecture des données temps réel, en secondes (30 à 600).",
+        "de": "Wie oft die Echtzeitdaten gelesen werden, in Sekunden (30 bis 600).",
+        "es": "Frecuencia de lectura de los datos en tiempo real, en segundos (30 a 600)."
+      },
+      "required": false,
+      "default": 60,
+      "min": 30,
+      "max": 600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "find_stop",
+      "label": {
+        "en": "Find a stop",
+        "fr": "Trouver un arrêt",
+        "de": "Haltestelle suchen",
+        "es": "Buscar una parada"
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "query",
+          "type": "string",
+          "label": {
+            "en": "Stop name or code",
+            "fr": "Nom ou code de l'arrêt",
+            "de": "Name oder Code der Haltestelle",
+            "es": "Nombre o código de la parada"
+          },
+          "placeholder": {
+            "en": "e.g. Gare du Nord",
+            "fr": "ex. Gare du Nord",
+            "de": "z. B. Gare du Nord",
+            "es": "p. ej. Gare du Nord"
+          },
           "required": true
         }
       ]
+    },
+    {
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Ametis data",
+        "fr": "Tester les données Ametis",
+        "de": "Ametis-Daten testen",
+        "es": "Probar los datos de Ametis"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "departure_soon",
+      "label": {
+        "en": "Bus approaching",
+        "fr": "Bus imminent",
+        "de": "Bus kommt",
+        "es": "Bus inminente"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A bus will leave a followed stop within the configured number of minutes.",
+        "fr": "Un bus va passer à un arrêt suivi dans le nombre de minutes configuré.",
+        "de": "Ein Bus fährt in der eingestellten Anzahl Minuten an einer verfolgten Haltestelle ab.",
+        "es": "Un bus saldrá de una parada seguida dentro del número de minutos configurado."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
         },
         {
-          "key": "target",
+          "key": "line",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Lines",
+            "fr": "Lignes",
+            "de": "Linien",
+            "es": "Líneas"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "N1",
+              "label": {
+                "en": "N1 – Nemo 1 Bleu",
+                "fr": "N1 – Nemo 1 Bleu",
+                "de": "N1 – Nemo 1 Bleu",
+                "es": "N1 – Nemo 1 Bleu"
+              }
+            },
+            {
+              "value": "N2",
+              "label": {
+                "en": "N2 – Nemo 2 Rouge",
+                "fr": "N2 – Nemo 2 Rouge",
+                "de": "N2 – Nemo 2 Rouge",
+                "es": "N2 – Nemo 2 Rouge"
+              }
+            },
+            {
+              "value": "N3",
+              "label": {
+                "en": "N3 – Nemo 3 Verte",
+                "fr": "N3 – Nemo 3 Verte",
+                "de": "N3 – Nemo 3 Verte",
+                "es": "N3 – Nemo 3 Verte"
+              }
+            },
+            {
+              "value": "N4",
+              "label": {
+                "en": "N4 – Nemo 4 Jaune",
+                "fr": "N4 – Nemo 4 Jaune",
+                "de": "N4 – Nemo 4 Jaune",
+                "es": "N4 – Nemo 4 Jaune"
+              }
+            },
+            {
+              "value": "L",
+              "label": {
+                "en": "L – Lianes",
+                "fr": "L – Lianes",
+                "de": "L – Lianes",
+                "es": "L – Lianes"
+              }
+            },
+            {
+              "value": "5A",
+              "label": {
+                "en": "5A",
+                "fr": "5A",
+                "de": "5A",
+                "es": "5A"
+              }
+            },
+            {
+              "value": "5B",
+              "label": {
+                "en": "5B",
+                "fr": "5B",
+                "de": "5B",
+                "es": "5B"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "6",
+                "fr": "6",
+                "de": "6",
+                "es": "6"
+              }
+            },
+            {
+              "value": "7",
+              "label": {
+                "en": "7",
+                "fr": "7",
+                "de": "7",
+                "es": "7"
+              }
+            },
+            {
+              "value": "8",
+              "label": {
+                "en": "8",
+                "fr": "8",
+                "de": "8",
+                "es": "8"
+              }
+            },
+            {
+              "value": "9",
+              "label": {
+                "en": "9",
+                "fr": "9",
+                "de": "9",
+                "es": "9"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10",
+                "fr": "10",
+                "de": "10",
+                "es": "10"
+              }
+            },
+            {
+              "value": "11",
+              "label": {
+                "en": "11",
+                "fr": "11",
+                "de": "11",
+                "es": "11"
+              }
+            },
+            {
+              "value": "12",
+              "label": {
+                "en": "12",
+                "fr": "12",
+                "de": "12",
+                "es": "12"
+              }
+            },
+            {
+              "value": "13",
+              "label": {
+                "en": "13",
+                "fr": "13",
+                "de": "13",
+                "es": "13"
+              }
+            },
+            {
+              "value": "14",
+              "label": {
+                "en": "14",
+                "fr": "14",
+                "de": "14",
+                "es": "14"
+              }
+            },
+            {
+              "value": "15",
+              "label": {
+                "en": "15",
+                "fr": "15",
+                "de": "15",
+                "es": "15"
+              }
+            },
+            {
+              "value": "16",
+              "label": {
+                "en": "16",
+                "fr": "16",
+                "de": "16",
+                "es": "16"
+              }
+            },
+            {
+              "value": "CDV",
+              "label": {
+                "en": "CDV – Coeur de ville",
+                "fr": "CDV – Coeur de ville",
+                "de": "CDV – Coeur de ville",
+                "es": "CDV – Coeur de ville"
+              }
+            },
+            {
+              "value": "NAM1",
+              "label": {
+                "en": "NAM1 – Navette marche Ambonne",
+                "fr": "NAM1 – Navette marche Ambonne",
+                "de": "NAM1 – Navette marche Ambonne",
+                "es": "NAM1 – Navette marche Ambonne"
+              }
+            },
+            {
+              "value": "NAM2",
+              "label": {
+                "en": "NAM2 – Navette marche Duclos",
+                "fr": "NAM2 – Navette marche Duclos",
+                "de": "NAM2 – Navette marche Duclos",
+                "es": "NAM2 – Navette marche Duclos"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "stop_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Stop name",
+            "fr": "Nom de l'arrêt",
+            "de": "Name der Haltestelle",
+            "es": "Nombre de la parada"
+          }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
+        },
+        {
+          "key": "minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes until departure",
+            "fr": "Minutes avant le passage",
+            "de": "Minuten bis zur Abfahrt",
+            "es": "Minutos hasta la salida"
+          }
+        },
+        {
+          "key": "departure_time",
+          "type": "string",
+          "label": {
+            "en": "Departure time (HH:MM)",
+            "fr": "Heure de passage (HH:MM)",
+            "de": "Abfahrtszeit (HH:MM)",
+            "es": "Hora de salida (HH:MM)"
+          }
+        },
+        {
+          "key": "delay_minutes",
+          "type": "number",
+          "label": {
+            "en": "Delay (minutes)",
+            "fr": "Retard (minutes)",
+            "de": "Verspätung (Minuten)",
+            "es": "Retraso (minutos)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "departure_delayed",
+      "label": {
+        "en": "Bus delayed",
+        "fr": "Bus en retard",
+        "de": "Bus verspätet",
+        "es": "Bus con retraso"
+      },
+      "description": {
+        "en": "A bus of a followed stop runs late by at least the configured delay.",
+        "fr": "Un bus d'un arrêt suivi a au moins le retard configuré.",
+        "de": "Ein Bus einer verfolgten Haltestelle hat mindestens die eingestellte Verspätung.",
+        "es": "Un bus de una parada seguida lleva al menos el retraso configurado."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
+        },
+        {
+          "key": "line",
+          "type": "multi_select",
+          "label": {
+            "en": "Lines",
+            "fr": "Lignes",
+            "de": "Linien",
+            "es": "Líneas"
+          },
+          "options": [
+            {
+              "value": "N1",
+              "label": {
+                "en": "N1 – Nemo 1 Bleu",
+                "fr": "N1 – Nemo 1 Bleu",
+                "de": "N1 – Nemo 1 Bleu",
+                "es": "N1 – Nemo 1 Bleu"
+              }
+            },
+            {
+              "value": "N2",
+              "label": {
+                "en": "N2 – Nemo 2 Rouge",
+                "fr": "N2 – Nemo 2 Rouge",
+                "de": "N2 – Nemo 2 Rouge",
+                "es": "N2 – Nemo 2 Rouge"
+              }
+            },
+            {
+              "value": "N3",
+              "label": {
+                "en": "N3 – Nemo 3 Verte",
+                "fr": "N3 – Nemo 3 Verte",
+                "de": "N3 – Nemo 3 Verte",
+                "es": "N3 – Nemo 3 Verte"
+              }
+            },
+            {
+              "value": "N4",
+              "label": {
+                "en": "N4 – Nemo 4 Jaune",
+                "fr": "N4 – Nemo 4 Jaune",
+                "de": "N4 – Nemo 4 Jaune",
+                "es": "N4 – Nemo 4 Jaune"
+              }
+            },
+            {
+              "value": "L",
+              "label": {
+                "en": "L – Lianes",
+                "fr": "L – Lianes",
+                "de": "L – Lianes",
+                "es": "L – Lianes"
+              }
+            },
+            {
+              "value": "5A",
+              "label": {
+                "en": "5A",
+                "fr": "5A",
+                "de": "5A",
+                "es": "5A"
+              }
+            },
+            {
+              "value": "5B",
+              "label": {
+                "en": "5B",
+                "fr": "5B",
+                "de": "5B",
+                "es": "5B"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "6",
+                "fr": "6",
+                "de": "6",
+                "es": "6"
+              }
+            },
+            {
+              "value": "7",
+              "label": {
+                "en": "7",
+                "fr": "7",
+                "de": "7",
+                "es": "7"
+              }
+            },
+            {
+              "value": "8",
+              "label": {
+                "en": "8",
+                "fr": "8",
+                "de": "8",
+                "es": "8"
+              }
+            },
+            {
+              "value": "9",
+              "label": {
+                "en": "9",
+                "fr": "9",
+                "de": "9",
+                "es": "9"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10",
+                "fr": "10",
+                "de": "10",
+                "es": "10"
+              }
+            },
+            {
+              "value": "11",
+              "label": {
+                "en": "11",
+                "fr": "11",
+                "de": "11",
+                "es": "11"
+              }
+            },
+            {
+              "value": "12",
+              "label": {
+                "en": "12",
+                "fr": "12",
+                "de": "12",
+                "es": "12"
+              }
+            },
+            {
+              "value": "13",
+              "label": {
+                "en": "13",
+                "fr": "13",
+                "de": "13",
+                "es": "13"
+              }
+            },
+            {
+              "value": "14",
+              "label": {
+                "en": "14",
+                "fr": "14",
+                "de": "14",
+                "es": "14"
+              }
+            },
+            {
+              "value": "15",
+              "label": {
+                "en": "15",
+                "fr": "15",
+                "de": "15",
+                "es": "15"
+              }
+            },
+            {
+              "value": "16",
+              "label": {
+                "en": "16",
+                "fr": "16",
+                "de": "16",
+                "es": "16"
+              }
+            },
+            {
+              "value": "CDV",
+              "label": {
+                "en": "CDV – Coeur de ville",
+                "fr": "CDV – Coeur de ville",
+                "de": "CDV – Coeur de ville",
+                "es": "CDV – Coeur de ville"
+              }
+            },
+            {
+              "value": "NAM1",
+              "label": {
+                "en": "NAM1 – Navette marche Ambonne",
+                "fr": "NAM1 – Navette marche Ambonne",
+                "de": "NAM1 – Navette marche Ambonne",
+                "es": "NAM1 – Navette marche Ambonne"
+              }
+            },
+            {
+              "value": "NAM2",
+              "label": {
+                "en": "NAM2 – Navette marche Duclos",
+                "fr": "NAM2 – Navette marche Duclos",
+                "de": "NAM2 – Navette marche Duclos",
+                "es": "NAM2 – Navette marche Duclos"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "stop_name",
+          "type": "string",
+          "label": {
+            "en": "Stop name",
+            "fr": "Nom de l'arrêt",
+            "de": "Name der Haltestelle",
+            "es": "Nombre de la parada"
+          }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
+        },
+        {
+          "key": "delay_minutes",
+          "type": "number",
+          "label": {
+            "en": "Delay (minutes)",
+            "fr": "Retard (minutes)",
+            "de": "Verspätung (Minuten)",
+            "es": "Retraso (minutos)"
+          }
+        },
+        {
+          "key": "departure_time",
+          "type": "string",
+          "label": {
+            "en": "Departure time (HH:MM)",
+            "fr": "Heure de passage (HH:MM)",
+            "de": "Abfahrtszeit (HH:MM)",
+            "es": "Hora de salida (HH:MM)"
+          }
+        },
+        {
+          "key": "scheduled_time",
+          "type": "string",
+          "label": {
+            "en": "Scheduled time (HH:MM)",
+            "fr": "Heure théorique (HH:MM)",
+            "de": "Planmäßige Zeit (HH:MM)",
+            "es": "Hora prevista (HH:MM)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "departure_cancelled",
+      "label": {
+        "en": "Bus cancelled",
+        "fr": "Bus supprimé",
+        "de": "Bus entfällt",
+        "es": "Bus cancelado"
+      },
+      "description": {
+        "en": "A departure of a followed stop is cancelled, or the bus will not serve the stop.",
+        "fr": "Un passage d'un arrêt suivi est supprimé, ou le bus ne desservira pas l'arrêt.",
+        "de": "Eine Abfahrt einer verfolgten Haltestelle entfällt oder der Bus hält dort nicht.",
+        "es": "Una salida de una parada seguida se cancela o el bus no pasará por la parada."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
+        },
+        {
+          "key": "line",
+          "type": "multi_select",
+          "label": {
+            "en": "Lines",
+            "fr": "Lignes",
+            "de": "Linien",
+            "es": "Líneas"
+          },
+          "options": [
+            {
+              "value": "N1",
+              "label": {
+                "en": "N1 – Nemo 1 Bleu",
+                "fr": "N1 – Nemo 1 Bleu",
+                "de": "N1 – Nemo 1 Bleu",
+                "es": "N1 – Nemo 1 Bleu"
+              }
+            },
+            {
+              "value": "N2",
+              "label": {
+                "en": "N2 – Nemo 2 Rouge",
+                "fr": "N2 – Nemo 2 Rouge",
+                "de": "N2 – Nemo 2 Rouge",
+                "es": "N2 – Nemo 2 Rouge"
+              }
+            },
+            {
+              "value": "N3",
+              "label": {
+                "en": "N3 – Nemo 3 Verte",
+                "fr": "N3 – Nemo 3 Verte",
+                "de": "N3 – Nemo 3 Verte",
+                "es": "N3 – Nemo 3 Verte"
+              }
+            },
+            {
+              "value": "N4",
+              "label": {
+                "en": "N4 – Nemo 4 Jaune",
+                "fr": "N4 – Nemo 4 Jaune",
+                "de": "N4 – Nemo 4 Jaune",
+                "es": "N4 – Nemo 4 Jaune"
+              }
+            },
+            {
+              "value": "L",
+              "label": {
+                "en": "L – Lianes",
+                "fr": "L – Lianes",
+                "de": "L – Lianes",
+                "es": "L – Lianes"
+              }
+            },
+            {
+              "value": "5A",
+              "label": {
+                "en": "5A",
+                "fr": "5A",
+                "de": "5A",
+                "es": "5A"
+              }
+            },
+            {
+              "value": "5B",
+              "label": {
+                "en": "5B",
+                "fr": "5B",
+                "de": "5B",
+                "es": "5B"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "6",
+                "fr": "6",
+                "de": "6",
+                "es": "6"
+              }
+            },
+            {
+              "value": "7",
+              "label": {
+                "en": "7",
+                "fr": "7",
+                "de": "7",
+                "es": "7"
+              }
+            },
+            {
+              "value": "8",
+              "label": {
+                "en": "8",
+                "fr": "8",
+                "de": "8",
+                "es": "8"
+              }
+            },
+            {
+              "value": "9",
+              "label": {
+                "en": "9",
+                "fr": "9",
+                "de": "9",
+                "es": "9"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10",
+                "fr": "10",
+                "de": "10",
+                "es": "10"
+              }
+            },
+            {
+              "value": "11",
+              "label": {
+                "en": "11",
+                "fr": "11",
+                "de": "11",
+                "es": "11"
+              }
+            },
+            {
+              "value": "12",
+              "label": {
+                "en": "12",
+                "fr": "12",
+                "de": "12",
+                "es": "12"
+              }
+            },
+            {
+              "value": "13",
+              "label": {
+                "en": "13",
+                "fr": "13",
+                "de": "13",
+                "es": "13"
+              }
+            },
+            {
+              "value": "14",
+              "label": {
+                "en": "14",
+                "fr": "14",
+                "de": "14",
+                "es": "14"
+              }
+            },
+            {
+              "value": "15",
+              "label": {
+                "en": "15",
+                "fr": "15",
+                "de": "15",
+                "es": "15"
+              }
+            },
+            {
+              "value": "16",
+              "label": {
+                "en": "16",
+                "fr": "16",
+                "de": "16",
+                "es": "16"
+              }
+            },
+            {
+              "value": "CDV",
+              "label": {
+                "en": "CDV – Coeur de ville",
+                "fr": "CDV – Coeur de ville",
+                "de": "CDV – Coeur de ville",
+                "es": "CDV – Coeur de ville"
+              }
+            },
+            {
+              "value": "NAM1",
+              "label": {
+                "en": "NAM1 – Navette marche Ambonne",
+                "fr": "NAM1 – Navette marche Ambonne",
+                "de": "NAM1 – Navette marche Ambonne",
+                "es": "NAM1 – Navette marche Ambonne"
+              }
+            },
+            {
+              "value": "NAM2",
+              "label": {
+                "en": "NAM2 – Navette marche Duclos",
+                "fr": "NAM2 – Navette marche Duclos",
+                "de": "NAM2 – Navette marche Duclos",
+                "es": "NAM2 – Navette marche Duclos"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "stop_name",
+          "type": "string",
+          "label": {
+            "en": "Stop name",
+            "fr": "Nom de l'arrêt",
+            "de": "Name der Haltestelle",
+            "es": "Nombre de la parada"
+          }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
+        },
+        {
+          "key": "scheduled_time",
+          "type": "string",
+          "label": {
+            "en": "Scheduled time (HH:MM)",
+            "fr": "Heure théorique (HH:MM)",
+            "de": "Planmäßige Zeit (HH:MM)",
+            "es": "Hora prevista (HH:MM)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "traffic_alert",
+      "label": {
+        "en": "New traffic alert",
+        "fr": "Nouvelle alerte trafic",
+        "de": "Neue Verkehrsmeldung",
+        "es": "Nueva alerta de tráfico"
+      },
+      "description": {
+        "en": "Ametis published a new disruption (works, detour, strike…), on a line or the whole network.",
+        "fr": "Ametis a publié une nouvelle perturbation (travaux, déviation, grève…), sur une ligne ou tout le réseau.",
+        "de": "Ametis hat eine neue Störung veröffentlicht (Bauarbeiten, Umleitung, Streik…), für eine Linie oder das Netz.",
+        "es": "Ametis publicó una nueva incidencia (obras, desvío, huelga…), en una línea o en toda la red."
+      },
+      "fields": [
+        {
+          "key": "line",
+          "type": "multi_select",
+          "label": {
+            "en": "Lines",
+            "fr": "Lignes",
+            "de": "Linien",
+            "es": "Líneas"
+          },
+          "options": [
+            {
+              "value": "N1",
+              "label": {
+                "en": "N1 – Nemo 1 Bleu",
+                "fr": "N1 – Nemo 1 Bleu",
+                "de": "N1 – Nemo 1 Bleu",
+                "es": "N1 – Nemo 1 Bleu"
+              }
+            },
+            {
+              "value": "N2",
+              "label": {
+                "en": "N2 – Nemo 2 Rouge",
+                "fr": "N2 – Nemo 2 Rouge",
+                "de": "N2 – Nemo 2 Rouge",
+                "es": "N2 – Nemo 2 Rouge"
+              }
+            },
+            {
+              "value": "N3",
+              "label": {
+                "en": "N3 – Nemo 3 Verte",
+                "fr": "N3 – Nemo 3 Verte",
+                "de": "N3 – Nemo 3 Verte",
+                "es": "N3 – Nemo 3 Verte"
+              }
+            },
+            {
+              "value": "N4",
+              "label": {
+                "en": "N4 – Nemo 4 Jaune",
+                "fr": "N4 – Nemo 4 Jaune",
+                "de": "N4 – Nemo 4 Jaune",
+                "es": "N4 – Nemo 4 Jaune"
+              }
+            },
+            {
+              "value": "L",
+              "label": {
+                "en": "L – Lianes",
+                "fr": "L – Lianes",
+                "de": "L – Lianes",
+                "es": "L – Lianes"
+              }
+            },
+            {
+              "value": "5A",
+              "label": {
+                "en": "5A",
+                "fr": "5A",
+                "de": "5A",
+                "es": "5A"
+              }
+            },
+            {
+              "value": "5B",
+              "label": {
+                "en": "5B",
+                "fr": "5B",
+                "de": "5B",
+                "es": "5B"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "6",
+                "fr": "6",
+                "de": "6",
+                "es": "6"
+              }
+            },
+            {
+              "value": "7",
+              "label": {
+                "en": "7",
+                "fr": "7",
+                "de": "7",
+                "es": "7"
+              }
+            },
+            {
+              "value": "8",
+              "label": {
+                "en": "8",
+                "fr": "8",
+                "de": "8",
+                "es": "8"
+              }
+            },
+            {
+              "value": "9",
+              "label": {
+                "en": "9",
+                "fr": "9",
+                "de": "9",
+                "es": "9"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10",
+                "fr": "10",
+                "de": "10",
+                "es": "10"
+              }
+            },
+            {
+              "value": "11",
+              "label": {
+                "en": "11",
+                "fr": "11",
+                "de": "11",
+                "es": "11"
+              }
+            },
+            {
+              "value": "12",
+              "label": {
+                "en": "12",
+                "fr": "12",
+                "de": "12",
+                "es": "12"
+              }
+            },
+            {
+              "value": "13",
+              "label": {
+                "en": "13",
+                "fr": "13",
+                "de": "13",
+                "es": "13"
+              }
+            },
+            {
+              "value": "14",
+              "label": {
+                "en": "14",
+                "fr": "14",
+                "de": "14",
+                "es": "14"
+              }
+            },
+            {
+              "value": "15",
+              "label": {
+                "en": "15",
+                "fr": "15",
+                "de": "15",
+                "es": "15"
+              }
+            },
+            {
+              "value": "16",
+              "label": {
+                "en": "16",
+                "fr": "16",
+                "de": "16",
+                "es": "16"
+              }
+            },
+            {
+              "value": "CDV",
+              "label": {
+                "en": "CDV – Coeur de ville",
+                "fr": "CDV – Coeur de ville",
+                "de": "CDV – Coeur de ville",
+                "es": "CDV – Coeur de ville"
+              }
+            },
+            {
+              "value": "NAM1",
+              "label": {
+                "en": "NAM1 – Navette marche Ambonne",
+                "fr": "NAM1 – Navette marche Ambonne",
+                "de": "NAM1 – Navette marche Ambonne",
+                "es": "NAM1 – Navette marche Ambonne"
+              }
+            },
+            {
+              "value": "NAM2",
+              "label": {
+                "en": "NAM2 – Navette marche Duclos",
+                "fr": "NAM2 – Navette marche Duclos",
+                "de": "NAM2 – Navette marche Duclos",
+                "es": "NAM2 – Navette marche Duclos"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
+        },
+        {
+          "key": "description",
+          "type": "string",
+          "label": {
+            "en": "Description",
+            "fr": "Description",
+            "de": "Beschreibung",
+            "es": "Descripción"
+          }
+        },
+        {
+          "key": "lines",
+          "type": "string",
+          "label": {
+            "en": "Affected lines",
+            "fr": "Lignes concernées",
+            "de": "Betroffene Linien",
+            "es": "Líneas afectadas"
+          }
+        },
+        {
+          "key": "effect",
+          "type": "string",
+          "label": {
+            "en": "Effect (detour, no_service…)",
+            "fr": "Effet (detour, no_service…)",
+            "de": "Auswirkung (detour, no_service…)",
+            "es": "Efecto (detour, no_service…)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh",
+      "label": {
+        "en": "Refresh the departures",
+        "fr": "Actualiser les passages",
+        "de": "Abfahrten aktualisieren",
+        "es": "Actualizar las salidas"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the Ametis real-time data now, without waiting for the next refresh.",
+        "fr": "Lit les données temps réel Ametis tout de suite, sans attendre le prochain rafraîchissement.",
+        "de": "Liest die Ametis-Echtzeitdaten sofort, ohne auf die nächste Aktualisierung zu warten.",
+        "es": "Lee ahora los datos en tiempo real de Ametis, sin esperar a la próxima actualización."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "departures",
+          "type": "number",
+          "label": {
+            "en": "Upcoming departures",
+            "fr": "Passages à venir",
+            "de": "Kommende Abfahrten",
+            "es": "Próximas salidas"
+          }
+        },
+        {
+          "key": "alerts",
+          "type": "number",
+          "label": {
+            "en": "Active traffic alerts",
+            "fr": "Alertes trafic en cours",
+            "de": "Aktive Verkehrsmeldungen",
+            "es": "Alertas de tráfico activas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "next_departure",
+      "label": {
+        "en": "Get the next bus",
+        "fr": "Obtenir le prochain bus",
+        "de": "Nächsten Bus abfragen",
+        "es": "Obtener el próximo bus"
+      },
+      "description": {
+        "en": "The next bus at a followed stop, with a ready-made sentence for a message or a voice announcement.",
+        "fr": "Le prochain bus à un arrêt suivi, avec une phrase toute prête pour un message ou une annonce vocale.",
+        "de": "Der nächste Bus an einer verfolgten Haltestelle, mit einem fertigen Satz für eine Nachricht oder Ansage.",
+        "es": "El próximo bus en una parada seguida, con una frase lista para un mensaje o un anuncio de voz."
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
           "required": true
+        },
+        {
+          "key": "line",
+          "type": "select",
+          "label": {
+            "en": "Line (optional)",
+            "fr": "Ligne (facultatif)",
+            "de": "Linie (optional)",
+            "es": "Línea (opcional)"
+          },
+          "options": [
+            {
+              "value": "N1",
+              "label": {
+                "en": "N1 – Nemo 1 Bleu",
+                "fr": "N1 – Nemo 1 Bleu",
+                "de": "N1 – Nemo 1 Bleu",
+                "es": "N1 – Nemo 1 Bleu"
+              }
+            },
+            {
+              "value": "N2",
+              "label": {
+                "en": "N2 – Nemo 2 Rouge",
+                "fr": "N2 – Nemo 2 Rouge",
+                "de": "N2 – Nemo 2 Rouge",
+                "es": "N2 – Nemo 2 Rouge"
+              }
+            },
+            {
+              "value": "N3",
+              "label": {
+                "en": "N3 – Nemo 3 Verte",
+                "fr": "N3 – Nemo 3 Verte",
+                "de": "N3 – Nemo 3 Verte",
+                "es": "N3 – Nemo 3 Verte"
+              }
+            },
+            {
+              "value": "N4",
+              "label": {
+                "en": "N4 – Nemo 4 Jaune",
+                "fr": "N4 – Nemo 4 Jaune",
+                "de": "N4 – Nemo 4 Jaune",
+                "es": "N4 – Nemo 4 Jaune"
+              }
+            },
+            {
+              "value": "L",
+              "label": {
+                "en": "L – Lianes",
+                "fr": "L – Lianes",
+                "de": "L – Lianes",
+                "es": "L – Lianes"
+              }
+            },
+            {
+              "value": "5A",
+              "label": {
+                "en": "5A",
+                "fr": "5A",
+                "de": "5A",
+                "es": "5A"
+              }
+            },
+            {
+              "value": "5B",
+              "label": {
+                "en": "5B",
+                "fr": "5B",
+                "de": "5B",
+                "es": "5B"
+              }
+            },
+            {
+              "value": "6",
+              "label": {
+                "en": "6",
+                "fr": "6",
+                "de": "6",
+                "es": "6"
+              }
+            },
+            {
+              "value": "7",
+              "label": {
+                "en": "7",
+                "fr": "7",
+                "de": "7",
+                "es": "7"
+              }
+            },
+            {
+              "value": "8",
+              "label": {
+                "en": "8",
+                "fr": "8",
+                "de": "8",
+                "es": "8"
+              }
+            },
+            {
+              "value": "9",
+              "label": {
+                "en": "9",
+                "fr": "9",
+                "de": "9",
+                "es": "9"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10",
+                "fr": "10",
+                "de": "10",
+                "es": "10"
+              }
+            },
+            {
+              "value": "11",
+              "label": {
+                "en": "11",
+                "fr": "11",
+                "de": "11",
+                "es": "11"
+              }
+            },
+            {
+              "value": "12",
+              "label": {
+                "en": "12",
+                "fr": "12",
+                "de": "12",
+                "es": "12"
+              }
+            },
+            {
+              "value": "13",
+              "label": {
+                "en": "13",
+                "fr": "13",
+                "de": "13",
+                "es": "13"
+              }
+            },
+            {
+              "value": "14",
+              "label": {
+                "en": "14",
+                "fr": "14",
+                "de": "14",
+                "es": "14"
+              }
+            },
+            {
+              "value": "15",
+              "label": {
+                "en": "15",
+                "fr": "15",
+                "de": "15",
+                "es": "15"
+              }
+            },
+            {
+              "value": "16",
+              "label": {
+                "en": "16",
+                "fr": "16",
+                "de": "16",
+                "es": "16"
+              }
+            },
+            {
+              "value": "CDV",
+              "label": {
+                "en": "CDV – Coeur de ville",
+                "fr": "CDV – Coeur de ville",
+                "de": "CDV – Coeur de ville",
+                "es": "CDV – Coeur de ville"
+              }
+            },
+            {
+              "value": "NAM1",
+              "label": {
+                "en": "NAM1 – Navette marche Ambonne",
+                "fr": "NAM1 – Navette marche Ambonne",
+                "de": "NAM1 – Navette marche Ambonne",
+                "es": "NAM1 – Navette marche Ambonne"
+              }
+            },
+            {
+              "value": "NAM2",
+              "label": {
+                "en": "NAM2 – Navette marche Duclos",
+                "fr": "NAM2 – Navette marche Duclos",
+                "de": "NAM2 – Navette marche Duclos",
+                "es": "NAM2 – Navette marche Duclos"
+              }
+            }
+          ]
+        },
+        {
+          "key": "language",
+          "type": "select",
+          "label": {
+            "en": "Sentence language",
+            "fr": "Langue de la phrase",
+            "de": "Sprache des Satzes",
+            "es": "Idioma de la frase"
+          },
+          "default": "fr",
+          "options": [
+            {
+              "value": "fr",
+              "label": {
+                "en": "French",
+                "fr": "Français",
+                "de": "Französisch",
+                "es": "Francés"
+              }
+            },
+            {
+              "value": "en",
+              "label": {
+                "en": "English",
+                "fr": "Anglais",
+                "de": "Englisch",
+                "es": "Inglés"
+              }
+            },
+            {
+              "value": "de",
+              "label": {
+                "en": "German",
+                "fr": "Allemand",
+                "de": "Deutsch",
+                "es": "Alemán"
+              }
+            },
+            {
+              "value": "es",
+              "label": {
+                "en": "Spanish",
+                "fr": "Espagnol",
+                "de": "Spanisch",
+                "es": "Español"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "found",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Bus found",
+            "fr": "Bus trouvé",
+            "de": "Bus gefunden",
+            "es": "Bus encontrado"
+          }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
+        },
+        {
+          "key": "minutes",
+          "type": "number",
+          "label": {
+            "en": "Minutes until departure",
+            "fr": "Minutes avant le passage",
+            "de": "Minuten bis zur Abfahrt",
+            "es": "Minutos hasta la salida"
+          }
+        },
+        {
+          "key": "delay_minutes",
+          "type": "number",
+          "label": {
+            "en": "Delay (minutes)",
+            "fr": "Retard (minutes)",
+            "de": "Verspätung (Minuten)",
+            "es": "Retraso (minutos)"
+          }
+        },
+        {
+          "key": "departure_time",
+          "type": "string",
+          "label": {
+            "en": "Departure time (HH:MM)",
+            "fr": "Heure de passage (HH:MM)",
+            "de": "Abfahrtszeit (HH:MM)",
+            "es": "Hora de salida (HH:MM)"
+          }
+        },
+        {
+          "key": "realtime",
+          "type": "boolean",
+          "label": {
+            "en": "Real-time data",
+            "fr": "Donnée temps réel",
+            "de": "Echtzeitdaten",
+            "es": "Dato en tiempo real"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Sentence",
+            "fr": "Phrase",
+            "de": "Satz",
+            "es": "Frase"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "next_departures",
+      "label": {
+        "en": "Next buses",
+        "fr": "Prochains bus",
+        "de": "Nächste Busse",
+        "es": "Próximos buses"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Next departures of your Ametis stops, with delays, cancellations and traffic alerts.",
+        "fr": "Prochains passages de vos arrêts Ametis, avec retards, suppressions et alertes trafic.",
+        "de": "Nächste Abfahrten Ihrer Ametis-Haltestellen, mit Verspätungen, Ausfällen und Meldungen.",
+        "es": "Próximas salidas de sus paradas Ametis, con retrasos, cancelaciones y alertas de tráfico."
+      },
+      "icon": "clock",
+      "settings": [
+        {
+          "key": "stop",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stop (all when empty)",
+            "fr": "Arrêt (tous si vide)",
+            "de": "Haltestelle (alle wenn leer)",
+            "es": "Parada (todas si vacío)"
+          }
+        }
+      ],
+      "action_timeout_seconds": 60
     }
   ]
 }

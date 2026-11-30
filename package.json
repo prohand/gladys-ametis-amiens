@@ -2,7 +2,7 @@
   "name": "gladys-ametis-amiens",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Gladys Assistant integration: real-time bus departures and traffic alerts of the Ametis network in Amiens.",
   "type": "module",
   "main": "index.js",
   "scripts": {
