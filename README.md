@@ -1,8 +1,10 @@
 # Ametis Amiens
 
-Réseau d'Amiens
+Real-time bus departures and traffic alerts of the **Ametis** network (Amiens Métropole, France) in Gladys: one device per followed stop, scene triggers (bus approaching, delayed, cancelled, new traffic alert), scene actions and a dashboard widget.
 
-_Intégration Ametis Amiens pour Gladys Assistant._
+_Les prochains bus du réseau Ametis à Amiens dans Gladys, en temps réel._
+
+Data: the open data of the network on [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/ametis) (GTFS timetable + GTFS-RT real time, Licence Ouverte 2.0). No account, no API key.
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

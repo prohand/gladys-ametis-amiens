@@ -1,31 +1,49 @@
 // -----------------------------------------------------------------------------
 // Integration configuration.
 //
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// Filled in by the user in Gladys, from the `config_schema` of
+// `gladys-assistant-integration.json`. This module provides the defaults and
+// normalizes the received object, so the rest of the code never deals with
+// `undefined` or with numbers typed as strings.
 // -----------------------------------------------------------------------------
 
 // Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+// `config_schema` of the manifest (test/manifest.test.js checks it).
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  // Stop codes to follow, comma separated ("1045, 1046"). No default: the
+  // user picks them, helped by the "Find a stop" action.
+  stops: '',
+  // Lines to keep (short names, comma separated); empty = every line.
+  lines: '',
+  // A `departure_soon` scene event fires when a bus is this close (minutes).
+  alert_minutes: 5,
+  // A `departure_delayed` scene event fires from this delay on (minutes).
+  delay_threshold: 5,
+  // Seconds between two reads of the real-time feeds.
+  refresh_interval: 60,
 };
+
+const LIMITS = {
+  alert_minutes: [1, 60],
+  delay_threshold: [1, 60],
+  refresh_interval: [30, 600],
+};
+
+/** Split a comma (or semicolon, or space) separated list, without duplicates. */
+export function parseList(value) {
+  const items = String(value ?? '')
+    .split(/[,;\s]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return [...new Set(items)];
+}
+
+function boundedNumber(key, raw) {
+  const [min, max] = LIMITS[key];
+  const value = Number(raw ?? DEFAULT_CONFIG[key]);
+  if (!Number.isFinite(value)) return DEFAULT_CONFIG[key];
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
 
 /**
  * Merge the user config with the defaults.
@@ -35,11 +53,13 @@ export function normalizeConfig(raw = {}) {
   return {
     ...DEFAULT_CONFIG,
     ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    stops: String(raw.stops ?? DEFAULT_CONFIG.stops),
+    lines: String(raw.lines ?? DEFAULT_CONFIG.lines),
+    alert_minutes: boundedNumber('alert_minutes', raw.alert_minutes),
+    delay_threshold: boundedNumber('delay_threshold', raw.delay_threshold),
+    refresh_interval: boundedNumber('refresh_interval', raw.refresh_interval),
+    // Parsed once here, read everywhere.
+    stopCodes: parseList(raw.stops),
+    lineFilter: parseList(raw.lines),
   };
 }

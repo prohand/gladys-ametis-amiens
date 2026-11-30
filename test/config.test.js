@@ -1,33 +1,40 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { normalizeConfig, parseList, DEFAULT_CONFIG } from '../src/config.js';
 
 test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+  const config = normalizeConfig();
+  for (const [key, value] of Object.entries(DEFAULT_CONFIG)) {
+    assert.equal(config[key], value, key);
+  }
+  assert.deepEqual(config.stopCodes, []);
+  assert.deepEqual(config.lineFilter, []);
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('normalizeConfig parses the stop codes and the line filter', () => {
+  const config = normalizeConfig({ stops: ' 1045, 128;1045 ', lines: 'N1,5B' });
+  assert.deepEqual(config.stopCodes, ['1045', '128']);
+  assert.deepEqual(config.lineFilter, ['N1', '5B']);
 });
 
 test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+  const config = normalizeConfig({ alert_minutes: '7', refresh_interval: '120' });
+  assert.equal(config.alert_minutes, 7);
+  assert.equal(config.refresh_interval, 120);
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
+test('normalizeConfig keeps the numbers in their range, and falls back on garbage', () => {
+  const config = normalizeConfig({
+    refresh_interval: 5,
+    delay_threshold: 999,
+    alert_minutes: 'abc',
+  });
+  assert.equal(config.refresh_interval, 30);
+  assert.equal(config.delay_threshold, 60);
+  assert.equal(config.alert_minutes, DEFAULT_CONFIG.alert_minutes);
 });
 
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('parseList splits on commas, semicolons and spaces', () => {
+  assert.deepEqual(parseList('a, b;c  d,,'), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(parseList(undefined), []);
 });
