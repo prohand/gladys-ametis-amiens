@@ -5,6 +5,8 @@
 // `language` field of a scene action), `translate` formats it directly.
 // -----------------------------------------------------------------------------
 
+import { dateFormatter } from './dateFormatter.js';
+
 export const LANGUAGES = ['en', 'fr', 'de', 'es'];
 
 const MESSAGES = {
@@ -153,7 +155,7 @@ export function pickLanguage(language) {
 
 /** `HH:MM` of an instant in the network time zone. */
 export function formatClock(epochMs, timeZone = 'Europe/Paris') {
-  return new Intl.DateTimeFormat('fr-FR', {
+  return dateFormatter('fr-FR', {
     timeZone,
     hour: '2-digit',
     minute: '2-digit',
